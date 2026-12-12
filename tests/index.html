@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>港灣領航 · 規則測試</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 40px 24px; background: #050f16; color: #f1e8d6;
+      font-family: "Microsoft JhengHei", system-ui, sans-serif; }
+    main { max-width: 780px; margin: 0 auto; }
+    h1 { font-size: 28px; font-weight: 500; letter-spacing: .06em; }
+    p { color: #93a7ab; line-height: 1.7; }
+    #summary { font-family: Consolas, monospace; font-size: 20px; padding: 18px 0; color: #76e2d4; }
+    ol { padding-left: 22px; }
+    li { padding: 6px 0; border-bottom: 1px solid rgba(218,207,183,.12); color: #b8c4c4; }
+    li.pass::marker { color: #69d69a; }
+    li.fail { color: #ff9b8c; }
+    code { font-family: Consolas, monospace; font-size: 12px; color: #93a7ab; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>港灣領航 · 純規則測試</h1>
+    <p>不需要 WebGL；只測限速、靠泊評級、魚市場報價、賽道點與漁獲。用 HTTP 伺服器開啟本頁。</p>
+    <div id="summary">RUNNING</div>
+    <ol id="results"></ol>
+    <p><a href="../">← 回到遊戲</a></p>
+  </main>
+  <script type="module" src="./rules.test.js"></script>
+</body>
+</html>

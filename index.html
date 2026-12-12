@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040c14">
+  <meta name="description" content="港灣領航。在維多利亞港選船出航：領航、比賽、商業捕魚與自由巡航。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23040c14'/%3E%3Cpath d='M10 40h44M18 40l5-12h18l6 12M26 28v-6h9v6' stroke='%23d4a45c' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+  <title>港灣領航</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="維多利亞港 3D 遊戲畫面"></canvas>
+    <div class="grade" aria-hidden="true"></div>
+
+    <div id="boot" class="boot">
+      <div class="boot__art" aria-hidden="true">
+        <svg class="boot__harbour" viewBox="0 0 640 120" preserveAspectRatio="xMidYMax meet">
+          <path fill="currentColor" d="M0 118V96H20V74H38V96H52V60H70V48H98V96H112V34H124V22H132V34H148V96H170V68H210V96H228V42H246V18H258V42H278V96H300V54H348V96H368V28H390V12H402V28H424V96H446V50H490V96H508V36H522V20H534V36H560V96H580V64H620V96H640V118Z"/>
+        </svg>
+        <i class="boot__waterline"></i>
+        <svg class="boot__ship" viewBox="0 0 180 70">
+          <path fill="currentColor" d="M4 40h148l22 14H22z"/>
+          <path fill="currentColor" d="M48 40V28h74v12z"/>
+          <path fill="currentColor" d="M60 28V18h46v10z"/>
+          <path fill="currentColor" d="M112 28V12h12v16z"/>
+        </svg>
+      </div>
+      <p class="boot__kicker">維多利亞港</p>
+      <h1 class="boot__title">港灣領航</h1>
+      <p id="bootTip" class="boot__tip">在船塢選一艘船，再選擇航程。</p>
+      <div class="boot__progress">
+        <div class="boot__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="載入進度"><i id="bootBar"></i></div>
+        <b id="bootPct">0%</b>
+      </div>
+      <p id="bootStatus" class="boot__status" role="status" aria-live="polite">正在載入船塢與海圖…</p>
+      <p class="boot__legal">© 2026 港灣領航</p>
+    </div>
+
+    <section id="menu" class="screen menu is-hidden" aria-labelledby="menuTitle">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">港</span>
+          <div class="brand__copy">
+            <b>港灣領航</b>
+            <span>維多利亞港</span>
+          </div>
+        </div>
+        <div class="topbar__actions">
+          <div class="timeseg" role="radiogroup" aria-label="選擇時段">
+            <button type="button" role="radio" data-time="day"><i class="timeseg__icon timeseg__icon--day" aria-hidden="true"></i>日間</button>
+            <button type="button" role="radio" data-time="sunset"><i class="timeseg__icon timeseg__icon--sunset" aria-hidden="true"></i>黃昏</button>
+            <button type="button" role="radio" data-time="night"><i class="timeseg__icon timeseg__icon--night" aria-hidden="true"></i>夜晚</button>
+          </div>
+          <button id="btnSound" class="iconbtn" type="button" aria-label="切換音效">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5c1.6 1.9 1.6 5.1 0 7M18.5 6c2.6 3.2 2.6 8.8 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btnHelp" class="iconbtn" type="button" aria-label="操作說明">?</button>
+        </div>
+      </header>
+
+      <div class="menu__content">
+        <div class="hero">
+          <p class="eyebrow"><span class="eyebrow__line"></span>22°17′N · 114°10′E <em>VICTORIA HARBOUR</em></p>
+          <h1 id="menuTitle" class="title"><span>港灣</span><em>領航</em></h1>
+          <p class="title__roman">維多利亞港</p>
+          <p class="hero__lede">一條維港航道。<br>從貨櫃碼頭到天星小輪，選一艘船，然後出航。</p>
+          <dl class="conditions">
+            <div><dt>海面</dt><dd>微浪 0.4 m</dd></div>
+            <div><dt>能見度</dt><dd>12 km</dd></div>
+            <div><dt>風</dt><dd>東南 8 kn</dd></div>
+            <div><dt>潮汐</dt><dd>+1.2 m</dd></div>
+          </dl>
+          <p class="hero__hint">按 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 直接出航 · 拖動下方船塢選船 · 教學航程會先確認選船</p>
+        </div>
+
+        <nav class="voyages" aria-label="選擇航程">
+          <div class="voyages__head"><span>選擇航程</span><em>VOYAGES</em></div>
+          <button class="voyage voyage--teach" type="button" data-mode="tutorial">
+            <span class="voyage__num">00</span>
+            <span class="voyage__copy"><b>教學航程</b><small>選船 · 航行 · 捕魚 · 魚市場 · 賣魚</small></span>
+            <span class="voyage__meta"><span>五步</span><i>↗</i></span>
+          </button>
+          <button class="voyage" type="button" data-mode="harbor">
+            <span class="voyage__num">01</span>
+            <span class="voyage__copy"><b>VTS 領航</b><small>碼頭到碼頭 · 18 節 · 靠泊評級</small></span>
+            <span class="voyage__meta"><span>約 4 分鐘</span><i>↗</i></span>
+          </button>
+          <button class="voyage" type="button" data-mode="race">
+            <span class="voyage__num">02</span>
+            <span class="voyage__copy"><b>HARBOUR GP</b><small>3 圈 · 6 艘真船 · 問號箱道具</small></span>
+            <span class="voyage__meta"><span>約 4 分鐘</span><i>↗</i></span>
+          </button>
+          <button class="voyage" type="button" data-mode="fishing">
+            <span class="voyage__num">03</span>
+            <span class="voyage__copy"><b>商業捕魚</b><small>拖網 · 三個魚市場 · 船塢升級</small></span>
+            <span class="voyage__meta"><span>自由航程</span><i>↗</i></span>
+          </button>
+          <button class="voyage voyage--free" type="button" data-mode="free">
+            <span class="voyage__num">04</span>
+            <span class="voyage__copy"><b>自由巡航</b><small>沒有任務 · 只有維港與你的船</small></span>
+            <span class="voyage__meta"><span>悠閒</span><i>↗</i></span>
+          </button>
+        </nav>
+      </div>
+
+      <section class="dock" aria-label="船塢">
+        <div class="dock__head">
+          <span class="dock__label">船塢 <em>VESSEL DOCK</em></span>
+          <b id="dockBoatName">SUNREEF 70</b>
+          <small id="dockBoatLen">21.3 M</small>
+          <span id="dockBoatTag" class="dock__tag">GP</span>
+        </div>
+        <div class="dock__rail" id="vesselRail" role="listbox" aria-label="選擇船隻"></div>
+        <div class="dock__detail">
+          <p id="dockBlurb">穩定、寬敞，雙體船在轉向時幾乎不側傾。</p>
+          <div class="statbar" id="dockStats"></div>
+        </div>
+      </section>
+
+      <footer class="menu__foot">
+        <span>維多利亞港 · 本機單人</span>
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 駕駛 · <kbd>Esc</kbd> 暫停</span>
+      </footer>
+    </section>
+
+    <section id="hud" class="hud is-hidden" aria-label="航行資訊">
+      <div class="hud__top">
+        <div class="mission">
+          <div class="mission__kicker"><span id="hudKicker">VTS · HARBOUR CONTROL</span><i id="hudLive">LIVE</i></div>
+          <h2 id="hudObjective">前往 PIER B 綠色泊位</h2>
+          <p id="hudRadio">VTS：歡迎離港。港內限速 18 節。</p>
+        </div>
+        <div class="hud__topright">
+          <div class="timeseg timeseg--hud" role="radiogroup" aria-label="選擇時段">
+            <button type="button" role="radio" data-time="day" title="日間 (T)"><i class="timeseg__icon timeseg__icon--day" aria-hidden="true"></i>日間</button>
+            <button type="button" role="radio" data-time="sunset" title="黃昏 (T)"><i class="timeseg__icon timeseg__icon--sunset" aria-hidden="true"></i>黃昏</button>
+            <button type="button" role="radio" data-time="night" title="夜晚 (T)"><i class="timeseg__icon timeseg__icon--night" aria-hidden="true"></i>夜晚</button>
+          </div>
+          <div class="coinchip"><span aria-hidden="true">◈</span><b id="hudCoins">0</b></div>
+          <button id="btnMap" class="hudbtn" type="button" title="開啟全港海圖 (N)">海圖</button>
+          <button id="btnPause" class="hudbtn" type="button">暫停</button>
+        </div>
+      </div>
+
+      <div class="hud__bottom">
+        <div class="helm">
+          <div class="speedo">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(241,232,214,.12)" stroke-width="1"/>
+              <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(241,232,214,.08)" stroke-width="10"/>
+              <g id="speedArc" transform="rotate(-125 100 100)">
+                <circle cx="100" cy="100" r="72" fill="none" stroke="#76e2d4" stroke-width="10" stroke-dasharray="0 1000" stroke-linecap="round"/>
+              </g>
+              <path d="M100 22v14M100 164v14M22 100h14M164 100h14" stroke="rgba(241,232,214,.28)" stroke-width="1.4"/>
+            </svg>
+            <div class="speedo__read"><b id="hudSpeed">0.0</b><span>KN</span></div>
+            <div class="speedo__label" id="hudSpeedLabel">HARBOUR · 18 KN LIMIT</div>
+          </div>
+          <div class="throttle">
+            <span>THROTTLE</span>
+            <div class="throttle__bar"><i id="hudThrottle"></i></div>
+            <b id="hudThrottleVal">0%</b>
+          </div>
+        </div>
+
+        <div class="hud__centre">
+          <div class="compass">
+            <div class="compass__tape" id="compassTape"></div>
+            <b id="hudHeading">000°</b>
+            <span>COURSE OVER GROUND</span>
+          </div>
+          <div class="mode-panel" id="modePanel"></div>
+        </div>
+
+        <div class="radar-wrap">
+          <div class="radar" id="radarBox" title="點擊展開全港海圖 (N)">
+            <canvas id="radarCanvas" width="320" height="320"></canvas>
+          </div>
+          <p id="radarCaption">HARBOUR RADAR · 點擊開海圖</p>
+        </div>
+      </div>
+
+      <div class="speed-strip" id="speedStrip" aria-hidden="true">
+        <b id="hudSpeedMobile">0.0</b><span>KN</span><i><b id="hudThrottleMobile"></b></i>
+      </div>
+
+      <div class="hud__centre-screen">
+        <div id="countdown" class="countdown" aria-live="assertive"></div>
+        <div id="cue" class="cue"></div>
+      </div>
+
+      <div class="hud__help">
+        <span><kbd>W</kbd><kbd>S</kbd> 油門</span>
+        <span><kbd>A</kbd><kbd>D</kbd> 轉向</span>
+        <span><kbd>E</kbd> 道具</span>
+        <span><kbd>F</kbd> 拖網</span>
+        <span><kbd>C</kbd> 視角</span>
+        <span><kbd>N</kbd> 海圖</span>
+        <span><kbd>T</kbd> 日／昏／夜</span>
+        <span><kbd>Esc</kbd> 暫停</span>
+      </div>
+    </section>
+
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div id="joystick" class="joystick">
+        <span class="joystick__ring"></span>
+        <span id="joystickKnob" class="joystick__knob"></span>
+      </div>
+      <div class="touch__actions">
+        <button type="button" data-touch-key="KeyF">拖網</button>
+        <button type="button" data-touch-key="KeyE">道具</button>
+        <button type="button" data-touch-key="KeyH">汽笛</button>
+      </div>
+    </div>
+
+    <aside id="coach" class="coach is-hidden" aria-live="polite">
+      <p class="coach__step" id="coachStep">第 1 / 5 步</p>
+      <h3 id="coachTitle">選船</h3>
+      <p id="coachBody"></p>
+    </aside>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <div id="modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__backdrop" id="modalBackdrop"></div>
+      <div class="modal__card">
+        <p class="modal__kicker" id="modalKicker"></p>
+        <h2 class="modal__title" id="modalTitle"></h2>
+        <div class="modal__body" id="modalBody"></div>
+        <div class="modal__actions" id="modalActions"></div>
+      </div>
+    </div>
+
+    <div id="openMap" class="openmap is-hidden" role="dialog" aria-label="維多利亞港全港海圖">
+      <div class="openmap__card">
+        <header class="openmap__head">
+          <div>
+            <p class="openmap__kicker">VICTORIA HARBOUR · OPENMAP CHART</p>
+            <h2>維多利亞港全港海圖 <span>東西循環航道 ⇄</span></h2>
+          </div>
+          <div class="openmap__actions">
+            <span id="openMapCoords" class="openmap__coords">0 m · 0 m</span>
+            <button id="btnCloseMap" class="hudbtn" type="button">關閉 (N)</button>
+          </div>
+        </header>
+        <div class="openmap__body">
+          <canvas id="openMapCanvas" width="1120" height="520"></canvas>
+        </div>
+        <footer class="openmap__legend">
+          <span><i style="background:#76e2d4"></i>你的船</span>
+          <span><i style="background:#e2604a"></i>其他船隻</span>
+          <span><i style="background:#69d69a"></i>目標／筲箕灣</span>
+          <span><i style="background:#f0a45e"></i>香港仔</span>
+          <span><i style="background:#d4a45c"></i>大澳／碼頭建築</span>
+          <span><i style="background:#ffd36a"></i>賽道閘門／稀有魚群</span>
+        </footer>
+      </div>
+    </div>
+
+    <div id="fatal" class="fatal is-hidden" role="alert">
+      <h2>無法啟動 3D 海圖</h2>
+      <p id="fatalText">請以本機伺服器開啟，並確認瀏覽器支援 WebGL 2。</p>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

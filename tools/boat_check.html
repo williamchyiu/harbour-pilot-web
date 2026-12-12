@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>船頭方向檢查 · Boat heading check</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1820; color: #f1e8d6; font-family: "Microsoft JhengHei", sans-serif; }
+    canvas { display: block; }
+    #info { position: absolute; left: 12px; top: 10px; font-size: 13px; line-height: 1.5; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three.module.js", "three/addons/": "../vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="info">黃色箭頭 = 遊戲行駛方向（船的 +Z，已套用 headingOffset）。船頭應指向箭頭。?raw=1 不套用修正；?side=1 側視。</div>
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { VESSELS } from "../src/config.js";
+
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("raw") === "1";
+    const side = params.get("side") === "1";
+    const water = params.get("water") === "1";
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(devicePixelRatio);
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.append(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x16303c);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2));
+    const sun = new THREE.DirectionalLight(0xffffff, 2);
+    sun.position.set(30, 80, 20);
+    scene.add(sun);
+
+    const keys = params.get("keys") ? params.get("keys").split(",") : Object.keys(VESSELS);
+    const cols = Number(params.get("cols") || 3);
+    const rows = Math.ceil(keys.length / cols);
+    const cellA = 60;           // along screen-horizontal
+    const cellB = side ? 30 : 56; // along screen-vertical
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000);
+    const halfW = (cols * cellA) / 2 + 4;
+    const halfH = (rows * cellB) / 2 + 6;
+    const aspect = innerWidth / innerHeight;
+    const half = Math.max(halfW / aspect, halfH) / Number(params.get("zoom") || 1);
+    Object.assign(cam, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
+    if (side) {
+      // Viewed from +X: game forward (+Z) points to the screen's LEFT.
+      cam.position.set(300, 0, 0);
+      cam.up.set(0, 1, 0);
+    } else {
+      // Viewed from above with +Z up the screen.
+      cam.position.set(0, 300, 0);
+      cam.up.set(0, 0, 1);
+    }
+    cam.lookAt(0, 0, 0);
+    cam.updateProjectionMatrix();
+
+    function label(text) {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 96;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f1e8d6";
+      ctx.font = "bold 40px 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(text, 256, 62);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+      s.scale.set(34, 6.4, 1);
+      s.renderOrder = 10;
+      return s;
+    }
+
+    const loader = new GLTFLoader();
+    await Promise.all(keys.map(async (key, i) => {
+      const spec = VESSELS[key];
+      const gltf = await loader.loadAsync(`../assets/models/boats/${spec.file}.glb`);
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const a = (col - (cols - 1) / 2) * cellA;
+      const b = ((rows - 1) / 2 - row) * cellB;
+      const holder = new THREE.Group();
+      if (side) holder.position.set(0, b - 4, -a);
+      else holder.position.set(-a, 0, b);
+      const model = gltf.scene;
+      if (!raw) model.rotation.y = spec.headingOffset || 0;
+      holder.add(model);
+      if (water) {
+        // Same sinkage as the game: the model sits `draft` metres below the water surface.
+        model.position.y = -spec.draft;
+        const sea = new THREE.Mesh(
+          new THREE.BoxGeometry(spec.width * 2.2, 4, spec.length * 1.3),
+          new THREE.MeshBasicMaterial({ color: 0x1f8fa0, transparent: true, opacity: 0.6, depthWrite: false }),
+        );
+        sea.position.y = -2;
+        sea.renderOrder = 5;
+        holder.add(sea);
+      }
+      const arrow = new THREE.ArrowHelper(
+        new THREE.Vector3(0, 0, 1),
+        new THREE.Vector3(side ? -20 : 0, side ? -2 : 30, -spec.length * 0.5),
+        spec.length * 1.05, 0xffd36a, 5, 3.4,
+      );
+      holder.add(arrow);
+      const l = label(`${spec.short} · ${key}`);
+      if (side) l.position.set(-20, spec.height + 3, 0);
+      else l.position.set(0, 40, -spec.length * 0.5 - 6);
+      holder.add(l);
+      scene.add(holder);
+    }));
+    renderer.render(scene, cam);
+    window.__done = true;
+  </script>
+</body>
+</html>

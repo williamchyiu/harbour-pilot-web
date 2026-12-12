@@ -1,0 +1,402 @@
+{
+ "boardwalk-deck-run-c1f678": {
+  "group": "coast",
+  "file": "assets/models/polyfork/boardwalk-deck-run-c1f678.glb",
+  "kb": 95
+ },
+ "boardwalk-railing-run-4851f1": {
+  "group": "coast",
+  "file": "assets/models/polyfork/boardwalk-railing-run-4851f1.glb",
+  "kb": 70
+ },
+ "promenade-paving-tile-5656ce": {
+  "group": "coast",
+  "file": "assets/models/polyfork/promenade-paving-tile-5656ce.glb",
+  "kb": 29
+ },
+ "promenade-shelter-788f46": {
+  "group": "coast",
+  "file": "assets/models/polyfork/promenade-shelter-788f46.glb",
+  "kb": 162
+ },
+ "seafront-lamp-post-28bada": {
+  "group": "coast",
+  "file": "assets/models/polyfork/seafront-lamp-post-28bada.glb",
+  "kb": 86
+ },
+ "back-to-back-promenade-8c153b": {
+  "group": "coast",
+  "file": "assets/models/polyfork/back-to-back-promenade-8c153b.glb",
+  "kb": 89
+ },
+ "pier-head-platform-63662b": {
+  "group": "coast",
+  "file": "assets/models/polyfork/pier-head-platform-63662b.glb",
+  "kb": 218
+ },
+ "sea-wall-run-91e459": {
+  "group": "coast",
+  "file": "assets/models/polyfork/sea-wall-run-91e459.glb",
+  "kb": 140
+ },
+ "rock-armour-revetment-aea1ca": {
+  "group": "coast",
+  "file": "assets/models/polyfork/rock-armour-revetment-aea1ca.glb",
+  "kb": 216
+ },
+ "mooring-bollard-2d4bc9": {
+  "group": "coast",
+  "file": "assets/models/polyfork/mooring-bollard-2d4bc9.glb",
+  "kb": 88
+ },
+ "lifebuoy-on-a-post-57421b": {
+  "group": "coast",
+  "file": "assets/models/polyfork/lifebuoy-on-a-post-57421b.glb",
+  "kb": 100
+ },
+ "boat-shed-74c94f": {
+  "group": "coast",
+  "file": "assets/models/polyfork/boat-shed-74c94f.glb",
+  "kb": 160
+ },
+ "beach-cafe-kiosk-9e8f6d": {
+  "group": "coast",
+  "file": "assets/models/polyfork/beach-cafe-kiosk-9e8f6d.glb",
+  "kb": 139
+ },
+ "promenade-bandstand-1a71b5": {
+  "group": "coast",
+  "file": "assets/models/polyfork/promenade-bandstand-1a71b5.glb",
+  "kb": 240
+ },
+ "seafront-wayfinding-post-67fc84": {
+  "group": "coast",
+  "file": "assets/models/polyfork/seafront-wayfinding-post-67fc84.glb",
+  "kb": 76
+ },
+ "tide-post-11a866": {
+  "group": "coast",
+  "file": "assets/models/polyfork/tide-post-11a866.glb",
+  "kb": 83
+ },
+ "net-pile-0bd489": {
+  "group": "coast",
+  "file": "assets/models/polyfork/net-pile-0bd489.glb",
+  "kb": 113
+ },
+ "lobster-pot-stack-d870f0": {
+  "group": "coast",
+  "file": "assets/models/polyfork/lobster-pot-stack-d870f0.glb",
+  "kb": 75
+ },
+ "fisherman-in-waders-6dc25e": {
+  "group": "coast",
+  "file": "assets/models/polyfork/fisherman-in-waders-6dc25e.glb",
+  "kb": 874
+ },
+ "slipway-ramp-1e595f": {
+  "group": "coast",
+  "file": "assets/models/polyfork/slipway-ramp-1e595f.glb",
+  "kb": 149
+ },
+ "rowing-dinghy-022673": {
+  "group": "coast",
+  "file": "assets/models/polyfork/rowing-dinghy-022673.glb",
+  "kb": 254
+ },
+ "office-tower-8d148a": {
+  "group": "city",
+  "file": "assets/models/polyfork/office-tower-8d148a.glb",
+  "kb": 146
+ },
+ "cast-iron-loft-d05908": {
+  "group": "city",
+  "file": "assets/models/polyfork/cast-iron-loft-d05908.glb",
+  "kb": 159
+ },
+ "brick-tenement-5257e9": {
+  "group": "city",
+  "file": "assets/models/polyfork/brick-tenement-5257e9.glb",
+  "kb": 132
+ },
+ "brownstone-row-house-e58392": {
+  "group": "city",
+  "file": "assets/models/polyfork/brownstone-row-house-e58392.glb",
+  "kb": 198
+ },
+ "corner-shop-db18e2": {
+  "group": "city",
+  "file": "assets/models/polyfork/corner-shop-db18e2.glb",
+  "kb": 149
+ },
+ "street-lamp-136745": {
+  "group": "city",
+  "file": "assets/models/polyfork/street-lamp-136745.glb",
+  "kb": 40
+ },
+ "park-bench-dc8b62": {
+  "group": "city",
+  "file": "assets/models/polyfork/park-bench-dc8b62.glb",
+  "kb": 86
+ },
+ "globe-lamp-346cb6": {
+  "group": "city",
+  "file": "assets/models/polyfork/globe-lamp-346cb6.glb",
+  "kb": 56
+ },
+ "bus-shelter-f786b4": {
+  "group": "city",
+  "file": "assets/models/polyfork/bus-shelter-f786b4.glb",
+  "kb": 36
+ },
+ "street-tree-0d33f3": {
+  "group": "city",
+  "file": "assets/models/polyfork/street-tree-0d33f3.glb",
+  "kb": 32
+ },
+ "plaza-tile-23b48e": {
+  "group": "city",
+  "file": "assets/models/polyfork/plaza-tile-23b48e.glb",
+  "kb": 34
+ },
+ "sidewalk-tile-4dfa7b": {
+  "group": "city",
+  "file": "assets/models/polyfork/sidewalk-tile-4dfa7b.glb",
+  "kb": 33
+ },
+ "yellow-cab-8df4a0": {
+  "group": "city",
+  "file": "assets/models/polyfork/yellow-cab-8df4a0.glb",
+  "kb": 216
+ },
+ "city-bus-49fd97": {
+  "group": "city",
+  "file": "assets/models/polyfork/city-bus-49fd97.glb",
+  "kb": 225
+ },
+ "delivery-truck-a9537e": {
+  "group": "city",
+  "file": "assets/models/polyfork/delivery-truck-a9537e.glb",
+  "kb": 172
+ },
+ "hot-dog-cart-115192": {
+  "group": "city",
+  "file": "assets/models/polyfork/hot-dog-cart-115192.glb",
+  "kb": 88
+ },
+ "newsstand-6dfd65": {
+  "group": "city",
+  "file": "assets/models/polyfork/newsstand-6dfd65.glb",
+  "kb": 64
+ },
+ "traffic-light-b217a2": {
+  "group": "city",
+  "file": "assets/models/polyfork/traffic-light-b217a2.glb",
+  "kb": 81
+ },
+ "fire-hydrant-b68b17": {
+  "group": "city",
+  "file": "assets/models/polyfork/fire-hydrant-b68b17.glb",
+  "kb": 63
+ },
+ "rooftop-water-tower-b38362": {
+  "group": "city",
+  "file": "assets/models/polyfork/rooftop-water-tower-b38362.glb",
+  "kb": 71
+ },
+ "movie-theater-8c710a": {
+  "group": "city",
+  "file": "assets/models/polyfork/movie-theater-8c710a.glb",
+  "kb": 102
+ },
+ "dock-cargo-crane-ccd97f": {
+  "group": "port",
+  "file": "assets/models/polyfork/dock-cargo-crane-ccd97f.glb",
+  "kb": 163
+ },
+ "yard-crane-316e4a": {
+  "group": "port",
+  "file": "assets/models/polyfork/yard-crane-316e4a.glb",
+  "kb": 104
+ },
+ "dock-warehouse-bf0967": {
+  "group": "port",
+  "file": "assets/models/polyfork/dock-warehouse-bf0967.glb",
+  "kb": 161
+ },
+ "brick-depot-warehouse-3dd642": {
+  "group": "port",
+  "file": "assets/models/polyfork/brick-depot-warehouse-3dd642.glb",
+  "kb": 164
+ },
+ "modular-freight-container-412fd5": {
+  "group": "port",
+  "file": "assets/models/polyfork/modular-freight-container-412fd5.glb",
+  "kb": 73
+ },
+ "cargo-container-fd73bc": {
+  "group": "port",
+  "file": "assets/models/polyfork/cargo-container-fd73bc.glb",
+  "kb": 83
+ },
+ "dock-cargo-barge-69dc4b": {
+  "group": "port",
+  "file": "assets/models/polyfork/dock-cargo-barge-69dc4b.glb",
+  "kb": 455
+ },
+ "cargo-freighter-d89fdc": {
+  "group": "port",
+  "file": "assets/models/polyfork/cargo-freighter-d89fdc.glb",
+  "kb": 479
+ },
+ "old-lighthouse-48ca6c": {
+  "group": "port",
+  "file": "assets/models/polyfork/old-lighthouse-48ca6c.glb",
+  "kb": 319
+ },
+ "nav-beacon-1211c9": {
+  "group": "port",
+  "file": "assets/models/polyfork/nav-beacon-1211c9.glb",
+  "kb": 63
+ },
+ "dive-marker-buoy-21beb7": {
+  "group": "port",
+  "file": "assets/models/polyfork/dive-marker-buoy-21beb7.glb",
+  "kb": 59
+ },
+ "loading-gantry-34460f": {
+  "group": "port",
+  "file": "assets/models/polyfork/loading-gantry-34460f.glb",
+  "kb": 183
+ },
+ "cargo-loader-a3da44": {
+  "group": "port",
+  "file": "assets/models/polyfork/cargo-loader-a3da44.glb",
+  "kb": 225
+ },
+ "flatbed-delivery-lorry-571458": {
+  "group": "port",
+  "file": "assets/models/polyfork/flatbed-delivery-lorry-571458.glb",
+  "kb": 294
+ },
+ "container-snack-kiosk-7036e5": {
+  "group": "port",
+  "file": "assets/models/polyfork/container-snack-kiosk-7036e5.glb",
+  "kb": 217
+ },
+ "market-stall-94937d": {
+  "group": "port",
+  "file": "assets/models/polyfork/market-stall-94937d.glb",
+  "kb": 67
+ },
+ "mercado-stall-6e6ba3": {
+  "group": "port",
+  "file": "assets/models/polyfork/mercado-stall-6e6ba3.glb",
+  "kb": 134
+ },
+ "wooden-crate-e46521": {
+  "group": "port",
+  "file": "assets/models/polyfork/wooden-crate-e46521.glb",
+  "kb": 36
+ },
+ "barrel-8d63c4": {
+  "group": "port",
+  "file": "assets/models/polyfork/barrel-8d63c4.glb",
+  "kb": 64
+ },
+ "freight-crate-and-sack-f49cbb": {
+  "group": "port",
+  "file": "assets/models/polyfork/freight-crate-and-sack-f49cbb.glb",
+  "kb": 60
+ },
+ "drying-net-rack-93ec3b": {
+  "group": "port",
+  "file": "assets/models/polyfork/drying-net-rack-93ec3b.glb",
+  "kb": 65
+ },
+ "tower-crane-mast-1784a3": {
+  "group": "construction",
+  "file": "assets/models/polyfork/tower-crane-mast-1784a3.glb",
+  "kb": 138
+ },
+ "tower-crane-top-d8d9c9": {
+  "group": "construction",
+  "file": "assets/models/polyfork/tower-crane-top-d8d9c9.glb",
+  "kb": 290
+ },
+ "mobile-crane-671d3f": {
+  "group": "construction",
+  "file": "assets/models/polyfork/mobile-crane-671d3f.glb",
+  "kb": 355
+ },
+ "site-cabin-e9ee10": {
+  "group": "construction",
+  "file": "assets/models/polyfork/site-cabin-e9ee10.glb",
+  "kb": 120
+ },
+ "steel-frame-bay-91d3b6": {
+  "group": "construction",
+  "file": "assets/models/polyfork/steel-frame-bay-91d3b6.glb",
+  "kb": 180
+ },
+ "site-lighting-tower-674c45": {
+  "group": "construction",
+  "file": "assets/models/polyfork/site-lighting-tower-674c45.glb",
+  "kb": 108
+ },
+ "concrete-core-section-39af7c": {
+  "group": "construction",
+  "file": "assets/models/polyfork/concrete-core-section-39af7c.glb",
+  "kb": 66
+ },
+ "broadleaf-oak-997c22": {
+  "group": "nature",
+  "file": "assets/models/polyfork/broadleaf-oak-997c22.glb",
+  "kb": 52
+ },
+ "tall-pine-tree-ab4108": {
+  "group": "nature",
+  "file": "assets/models/polyfork/tall-pine-tree-ab4108.glb",
+  "kb": 40
+ },
+ "round-bush-cd2ac0": {
+  "group": "nature",
+  "file": "assets/models/polyfork/round-bush-cd2ac0.glb",
+  "kb": 65
+ },
+ "large-boulder-a29b99": {
+  "group": "nature",
+  "file": "assets/models/polyfork/large-boulder-a29b99.glb",
+  "kb": 64
+ },
+ "medium-rock-e08405": {
+  "group": "nature",
+  "file": "assets/models/polyfork/medium-rock-e08405.glb",
+  "kb": 43
+ },
+ "grass-tuft-a40a08": {
+  "group": "nature",
+  "file": "assets/models/polyfork/grass-tuft-a40a08.glb",
+  "kb": 42
+ },
+ "fern-plant-1559b8": {
+  "group": "nature",
+  "file": "assets/models/polyfork/fern-plant-1559b8.glb",
+  "kb": 91
+ },
+ "maple-tree-65fa12": {
+  "group": "nature",
+  "file": "assets/models/polyfork/maple-tree-65fa12.glb",
+  "kb": 48
+ },
+ "birch-tree-181b33": {
+  "group": "nature",
+  "file": "assets/models/polyfork/birch-tree-181b33.glb",
+  "kb": 70
+ },
+ "scaffold-bay-4e051b": {
+  "group": "construction",
+  "file": "assets/models/polyfork/scaffold-bay-4e051b.glb",
+  "kb": 88
+ }
+}
