@@ -27,9 +27,17 @@ export class Hud {
       timeButtons: [...document.querySelectorAll("[data-time]")],
       btnSound: $("btnSound"),
       btnHelp: $("btnHelp"),
+      btnHudHelp: $("btnHudHelp"),
       btnMap: $("btnMap"),
       btnCloseMap: $("btnCloseMap"),
       btnPause: $("btnPause"),
+      bgLoadPill: $("bgLoadPill"),
+      gpBadge: $("gpBadge"),
+      fishBadge: $("fishBadge"),
+      navMarker: $("navMarker"),
+      navMarkerArrow: $("navMarkerArrow"),
+      navMarkerName: $("navMarkerName"),
+      navMarkerDist: $("navMarkerDist"),
       openMap: $("openMap"),
       openMapCanvas: $("openMapCanvas"),
       openMapCoords: $("openMapCoords"),
@@ -114,6 +122,7 @@ export class Hud {
     }
     this.el.btnSound?.addEventListener("click", () => this.onMute?.());
     this.el.btnHelp?.addEventListener("click", () => this.onHelp?.());
+    this.el.btnHudHelp?.addEventListener("click", () => this.onHelp?.());
     this.el.btnMap?.addEventListener("click", () => this.toggleOpenMap());
     this.el.btnCloseMap?.addEventListener("click", () => this.closeOpenMap());
     this.el.radarBox?.addEventListener("click", () => this.toggleOpenMap());
@@ -186,6 +195,58 @@ export class Hud {
       <span class="stat">轉向 <i><b style="width:${Math.min(100, turn)}%"></b></i></span>
       <span class="stat">船長 <i><b style="width:${Math.min(100, length)}%"></b></i></span>
     `;
+    if (this.el.gpBadge) {
+      if (spec.race) {
+        this.el.gpBadge.textContent = `✓ ${spec.short} 可參賽`;
+        this.el.gpBadge.className = "voyage__badge is-ok";
+      } else {
+        this.el.gpBadge.textContent = "非 GP 船 · 出航改用 Sunreef 70";
+        this.el.gpBadge.className = "voyage__badge is-warn";
+      }
+    }
+    if (this.el.fishBadge) {
+      if (key === "trawler") {
+        this.el.fishBadge.textContent = "✓ 拖網漁船就緒";
+        this.el.fishBadge.className = "voyage__badge is-ok";
+      } else {
+        this.el.fishBadge.textContent = "出航自動配發拖網漁船";
+        this.el.fishBadge.className = "voyage__badge";
+      }
+    }
+  }
+
+  setBackgroundLoad(fraction) {
+    const el = this.el.bgLoadPill;
+    if (!el) return;
+    if (fraction >= 0.999) {
+      el.classList.add("is-hidden");
+      return;
+    }
+    el.classList.remove("is-hidden");
+    el.textContent = `背景載入岸線細節 ${Math.max(1, Math.round(fraction * 100))}%`;
+  }
+
+  showNavMarker({ x, y, label, dist, color = "#76e2d4", offscreen = false, angleDeg = 0 }) {
+    const el = this.el.navMarker;
+    if (!el) return;
+    el.classList.remove("is-hidden");
+    el.classList.toggle("is-offscreen", offscreen);
+    el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    el.style.setProperty("--marker-color", color);
+    if (this.el.navMarkerName && this.el.navMarkerName.textContent !== label) {
+      this.el.navMarkerName.textContent = label;
+    }
+    const distText = dist >= 1000 ? `${(dist / 1000).toFixed(2)} km` : `${dist} m`;
+    if (this.el.navMarkerDist && this.el.navMarkerDist.textContent !== distText) {
+      this.el.navMarkerDist.textContent = distText;
+    }
+    if (this.el.navMarkerArrow) {
+      this.el.navMarkerArrow.style.transform = offscreen ? `rotate(${Math.round(angleDeg)}deg)` : "rotate(180deg)";
+    }
+  }
+
+  hideNavMarker() {
+    this.el.navMarker?.classList.add("is-hidden");
   }
 
   startBootTips(tips) {
@@ -258,6 +319,7 @@ export class Hud {
     this.el.hud.classList.add("is-hidden");
     this.el.touch.classList.add("is-hidden");
     this.closeModal();
+    this.hideNavMarker();
     this.setCue(null);
     this.setCountdown(null);
   }
@@ -323,6 +385,8 @@ export class Hud {
   }
 
   setTimeLabel(preset) {
+    const app = document.getElementById("app");
+    if (app && preset?.id) app.dataset.time = preset.id;
     for (const button of this.el.timeButtons) {
       const active = button.dataset.time === preset.id;
       button.classList.toggle("is-active", active);

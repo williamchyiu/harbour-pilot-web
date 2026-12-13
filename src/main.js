@@ -23,7 +23,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { TIME_PRESETS, VESSELS, BOAT_ORDER, STORAGE_PREFIX, LEGACY_STORAGE_PREFIX } from "./config.js";
+import { TIME_PRESETS, VESSELS, BOAT_ORDER, RACE_ROSTER, STORAGE_PREFIX, LEGACY_STORAGE_PREFIX } from "./config.js";
 import { AssetLibrary } from "./assets.js";
 import { World } from "./world.js";
 import { Boat } from "./boats.js";
@@ -118,7 +118,12 @@ class Game {
     this.currentModeId = null;
     this.ready = false;
     this.menuPhase = 0;
+    this.menuOrbitAngle = 0.45;
+    this.menuDragging = false;
+    this.menuDragX = 0;
+    this.menuDragUntil = 0;
     this.lookTarget = new THREE.Vector3(0, 5, -22);
+    this._projVec = new THREE.Vector3();
     this.debug = params.get("debug") === "1";
     this.lastDebug = 0;
     this._fps = 60;
@@ -235,6 +240,28 @@ class Game {
     this.hud.onPause = () => this.pauseMenu();
 
     document.addEventListener("pointerdown", () => this.audio.ensure(), { once: true });
+    // 360-degree interactive orbit drag around the hero boat on the main menu
+    const isInteractiveUi = (el) => !!el?.closest?.("button, a, input, .dock, .voyages, .topbar, .modal, .openmap");
+    window.addEventListener("pointerdown", (event) => {
+      if (this.running || !this.ready || this.hud.isModalOpen() || isInteractiveUi(event.target)) return;
+      this.menuDragging = true;
+      this.menuDragX = event.clientX;
+      document.body.classList.add("is-orbiting");
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (!this.menuDragging || this.running) return;
+      const dx = event.clientX - this.menuDragX;
+      this.menuDragX = event.clientX;
+      this.menuOrbitAngle -= dx * 0.0085;
+      this.menuDragUntil = performance.now() + 2600;
+    });
+    const endOrbit = () => {
+      if (!this.menuDragging) return;
+      this.menuDragging = false;
+      document.body.classList.remove("is-orbiting");
+    };
+    window.addEventListener("pointerup", endOrbit);
+    window.addEventListener("pointercancel", endOrbit);
     window.addEventListener("resize", () => this.resize());
     window.addEventListener("keydown", (event) => {
       if (this.running || this.hud.isModalOpen()) return;
@@ -264,20 +291,19 @@ class Game {
 
   async boot() {
     this.hud.startBootTips(LOADING_TIPS);
-    this.hud.bootProgress(0.02, "正在接通船塢與海圖…");
+    this.hud.bootProgress(0.08, "正在接通維港船塢…");
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const assets = new AssetLibrary();
     try {
-      await assets.loadAll((fraction, label) => {
-        this.hud.bootProgress(0.04 + fraction * 0.82, label);
+      await assets.loadEssential(this.selectedVessel, (fraction, label) => {
+        this.hud.bootProgress(0.12 + fraction * 0.42, label);
       });
     } catch (error) {
       this.hud.showError(`素材載入失敗：${error.message}\n請以「開始遊戲.bat」（Windows）、「開始遊戲.sh」（Linux）或 python3 server.py 啟動本機伺服器。`);
       return;
     }
     this.assets = assets;
-    if (assets.errors.length) console.warn("Missing assets", assets.errors);
-    this.hud.bootProgress(0.88, "正在組裝 3D 維多利亞港…");
+    this.hud.bootProgress(0.62, "正在建置 3D 維多利亞港與海面…");
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
     try {
@@ -301,11 +327,11 @@ class Game {
     const first = this.resolveVessel(this.selectedVessel);
     this.selectedVessel = first;
     this.hud.setSelectedVessel(first);
-    this.hud.bootProgress(0.96, "最後檢查：船頭方向、泊位、燈光…");
+    this.hud.bootProgress(0.84, "正在停泊主角船隻與燈光…");
     this.spawnHero(first);
     this.placeMenuCamera(true);
 
-    this.hud.bootProgress(0.98, "正在預繪維港海面…");
+    this.hud.bootProgress(0.94, "正在預繪維港海面…");
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     try { this.renderer.compile(this.scene, this.camera); } catch (error) { console.warn(error); }
     this.lastFrame = performance.now();
@@ -319,7 +345,25 @@ class Game {
     this.ready = true;
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
-    window.setTimeout(() => this.hud.bootDone(), 180);
+    window.setTimeout(() => this.hud.bootDone(), 160);
+
+    // Phase 2: stream remaining 11 vessels and 80 Polyfork shore props silently in the background.
+    this.hud.setBackgroundLoad(0.01);
+    assets.loadBackground({
+      onBoatLoaded: () => {
+        this.world?.hydrateTraffic();
+      },
+      onPolyLoaded: (id) => {
+        this.world?.hydratePolyAsset(id);
+      },
+      onProgress: (fraction) => {
+        this.hud.setBackgroundLoad(fraction);
+      },
+    }).then(() => {
+      this.world?.hydrateTraffic();
+      this.hud.setBackgroundLoad(1);
+      if (assets.errors.length) console.warn("Missing assets", assets.errors);
+    });
 
     window.__harborGame = this;
     window.__harbor = {
@@ -369,28 +413,13 @@ class Game {
     this.audio.ensure();
     this.audio.click();
     if (this.running) return;
-    if (modeId === "tutorial") {
-      if (this.tutorialArmed) {
-        this.tutorialArmed = false;
-        this.hud.setTutorialDock(false);
-        this.startMode("tutorial");
-        return;
-      }
-      this.tutorialArmed = true;
-      this.hud.setTutorialDock(true);
-      const view = tutorialCoach("select");
-      const spec = VESSELS[this.selectedVessel];
-      view.body = `目前是${spec?.name || "這艘船"}。可以改選，再按一次「教學航程」。`;
-      this.hud.showCoach(view);
-      return;
-    }
     this.tutorialArmed = false;
     this.hud.setTutorialDock(false);
     this.hud.clearCoach();
     this.startMode(modeId);
   }
 
-  startMode(modeId) {
+  async startMode(modeId) {
     if (!this.ready) return;
     if (!["harbor", "race", "fishing", "free", "tutorial"].includes(modeId)) return;
     if (modeId !== "tutorial") {
@@ -400,6 +429,27 @@ class Game {
     }
     this.hud.closeOpenMap();
     this.hud.closeModal();
+
+    let vessel = this.selectedVessel;
+    if (modeId === "fishing" || modeId === "tutorial") vessel = "trawler";
+    else if (modeId === "race" && !VESSELS[vessel]?.race) {
+      vessel = "sunreef";
+      this.hud.toast("此船不適合 Harbour GP，已改用 Sunreef 70。", "info");
+    }
+
+    // Ensure the required vessel(s) are loaded even if background streaming is still in progress.
+    if (!this.assets.boat(vessel)) {
+      this.hud.toast(`正在載入 ${VESSELS[vessel]?.short || vessel}…`, "info");
+      await this.assets.loadBoat(vessel);
+    }
+    if (modeId === "race") {
+      const missing = RACE_ROSTER.filter((k) => !this.assets.boat(k));
+      if (missing.length) {
+        this.hud.toast("正在準備 Harbour GP 參賽船隻…", "info");
+        await Promise.all(missing.map((k) => this.assets.loadBoat(k)));
+      }
+    }
+
     if (this.mode) {
       this.mode.dispose();
       this.mode = null;
@@ -418,12 +468,6 @@ class Game {
     this.hud.setCue(null);
     this.input.clear();
 
-    let vessel = this.selectedVessel;
-    if (modeId === "fishing") vessel = "trawler";
-    else if (modeId === "race" && !VESSELS[vessel]?.race) {
-      vessel = "sunreef";
-      this.hud.toast("此船不適合 Harbour GP，已改用 Sunreef 70。", "info");
-    }
     vessel = this.resolveVessel(vessel);
 
     this.currentModeId = modeId;
@@ -603,7 +647,7 @@ class Game {
     this.hud.toast(`時段：${preset.label} · ${preset.clock}`, "info");
   }
 
-  selectVessel(key) {
+  async selectVessel(key) {
     if (this.running) {
       this.hud.toast("航行中不能換船。回到主選單再選。", "info");
       this.hud.setSelectedVessel(this.selectedVessel);
@@ -611,14 +655,14 @@ class Game {
     }
     this.selectedVessel = key;
     this.hud.setSelectedVessel(key);
-    if (this.tutorialArmed) {
-      const view = tutorialCoach("select");
-      view.body = `已選${VESSELS[key]?.name || "這艘船"}。再按一次「教學航程」開始。`;
-      this.hud.showCoach(view);
-    }
-    this.spawnHero(key);
     this.audio.ensure();
     this.audio.click();
+    if (!this.assets?.boat(key)) {
+      this.hud.toast(`正在載入 ${VESSELS[key]?.short || key}…`, "info");
+      await this.assets?.loadBoat(key);
+      if (this.running || this.selectedVessel !== key) return;
+    }
+    this.spawnHero(key);
   }
 
   cycleCamera() {
@@ -662,18 +706,18 @@ class Game {
 
   placeMenuCamera(snap = false) {
     const spec = VESSELS[this.selectedVessel] || VESSELS.sunreef;
-    const dist = 34 + spec.length * 1.15;
-    const angle = Math.sin(this.menuPhase) * 0.42;
+    const dist = 30 + spec.length * 1.1;
+    const angle = this.menuOrbitAngle;
     const target = new THREE.Vector3(
       Math.sin(angle) * dist,
-      10 + spec.length * 0.12,
+      9.5 + spec.length * 0.12,
       -22 + Math.cos(angle) * dist,
     );
     if (snap) this.camera.position.copy(target);
-    else this.camera.position.lerp(target, 0.06);
-    this.lookTarget.set(10, 5.4, -22);
+    else this.camera.position.lerp(target, this.menuDragging ? 0.22 : 0.08);
+    this.lookTarget.set(0, 4.6, -22);
     this.camera.lookAt(this.lookTarget);
-    this.camera.fov += (54 - this.camera.fov) * 0.08;
+    this.camera.fov += (50 - this.camera.fov) * 0.08;
     this.camera.updateProjectionMatrix();
   }
 
@@ -700,7 +744,9 @@ class Game {
 
   updateCamera(dt, time) {
     if (!this.running || !this.playerBoat) {
-      this.menuPhase += dt * 0.12;
+      if (!this.menuDragging && performance.now() > this.menuDragUntil) {
+        this.menuOrbitAngle += dt * 0.14;
+      }
       this.placeMenuCamera(false);
       return;
     }
@@ -835,6 +881,101 @@ class Game {
     ].join("\n");
   }
 
+  getObjectiveTarget() {
+    if (!this.running || !this.mode || !this.playerBoat) return null;
+    if (this.currentModeId === "harbor" && this.mode.berth && !this.mode.completed) {
+      return {
+        x: this.mode.berth.x,
+        y: 8,
+        z: this.mode.berth.z,
+        label: `PIER ${this.mode.destination}`,
+        color: "#69d69a",
+      };
+    }
+    if (this.currentModeId === "race" && !this.mode.playerFinished) {
+      const gate = this.world.gates[this.mode.playerGate];
+      if (gate) {
+        return {
+          x: gate.x,
+          y: 12,
+          z: gate.z,
+          label: this.mode.playerGate === 0 ? "起終點" : `閘門 ${this.mode.playerGate + 1}`,
+          color: this.mode.playerGate === 0 ? "#ffd36a" : "#76e2d4",
+        };
+      }
+    }
+    const fishMode = this.currentModeId === "fishing" ? this.mode : this.currentModeId === "tutorial" ? this.mode.fishing : null;
+    if (fishMode) {
+      if (fishMode.hold?.length > 0) {
+        const g = fishMode.guideMarket?.();
+        if (g?.market) {
+          return {
+            x: g.market.x,
+            y: 10,
+            z: g.market.z,
+            label: g.market.short,
+            color: `#${(g.market.color || 0x69d69a).toString(16).padStart(6, "0")}`,
+          };
+        }
+      } else {
+        const s = fishMode.nearestSchool?.();
+        if (s?.school) {
+          return {
+            x: s.school.x,
+            y: 5,
+            z: s.school.z,
+            label: "魚群",
+            color: "#76e2d4",
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  updateObjectiveMarker() {
+    const target = this.getObjectiveTarget();
+    if (!target || !this.playerBoat || this.hud.isOpenMapOpen() || this.hud.isModalOpen()) {
+      this.hud.hideNavMarker();
+      return;
+    }
+    const dist = Math.hypot(target.x - this.playerBoat.x, target.z - this.playerBoat.z);
+    this._projVec.set(target.x, target.y, target.z).project(this.camera);
+    const inFront = this._projVec.z < 1;
+    let nx = this._projVec.x;
+    let ny = this._projVec.y;
+    if (!inFront) {
+      nx = -nx;
+      ny = -Math.abs(ny) - 0.85;
+    }
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    let sx = (nx * 0.5 + 0.5) * w;
+    let sy = (-ny * 0.5 + 0.5) * h;
+    const padX = 84;
+    const padTop = 92;
+    const padBottom = 160;
+    const offscreen = !inFront || sx < padX || sx > w - padX || sy < padTop || sy > h - padBottom;
+    let angleDeg = 0;
+    if (offscreen) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const rad = Math.atan2(sy - cy, sx - cx);
+      angleDeg = (rad * 180) / Math.PI + 90;
+      sx = Math.max(padX, Math.min(w - padX, sx));
+      sy = Math.max(padTop, Math.min(h - padBottom, sy));
+    }
+    this.hud.showNavMarker({
+      x: sx,
+      y: sy,
+      label: target.label,
+      dist: Math.round(dist),
+      color: target.color,
+      offscreen,
+      angleDeg,
+    });
+  }
+
   loop(now) {
     // Schedule first: one bad frame must not freeze the game for good.
     requestAnimationFrame(this.loop);
@@ -890,6 +1031,7 @@ class Game {
     }
 
     this.updateCamera(dt, time);
+    this.updateObjectiveMarker();
     if (this.world) this.world.update(dt, time, this.camera);
     this.renderer.shadowMap.needsUpdate = true;
     this.composer.render();

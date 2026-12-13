@@ -124,8 +124,8 @@ export function labelTexture({
   line = "#d4a45c",
   ink = "#f1e8d6",
   accent = "#76e2d4",
-  font = "bold 64px 'Microsoft JhengHei', sans-serif",
-  subFont = "26px 'Bahnschrift', 'Microsoft JhengHei', sans-serif",
+  font = "bold 64px 'Noto Sans CJK TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', sans-serif",
+  subFont = "26px 'Bahnschrift', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif",
 }) {
   const c = document.createElement("canvas");
   c.width = width; c.height = height;

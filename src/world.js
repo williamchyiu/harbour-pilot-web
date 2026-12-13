@@ -249,6 +249,11 @@ export class World {
     this.birds = [];
     this.wheels = [];
     this.lanterns = [];
+    this._deferredInsts = new Map();
+    this._deferredClones = new Map();
+    this._buoysHydrated = false;
+    this._vehiclesHydrated = false;
+    this._trafficHydrated = false;
     this.raceGroup = new THREE.Group();
     this.raceGroup.name = "race-course";
     this.berthGroup = new THREE.Group();
@@ -472,7 +477,11 @@ export class World {
 
   inst(id, placements, opts = {}) {
     const template = this.assets.get(id);
-    if (!template) return null;
+    if (!template) {
+      if (!this._deferredInsts.has(id)) this._deferredInsts.set(id, []);
+      this._deferredInsts.get(id).push({ placements, opts });
+      return null;
+    }
     const group = buildInstances(template, placements, {
       castShadow: opts.castShadow ?? true,
       receiveShadow: opts.receiveShadow ?? true,
@@ -482,11 +491,16 @@ export class World {
     return group;
   }
 
-  cloneAsset(id, {
-    x = 0, y = QUAY_Y, z = 0, ry = 0, rx = 0, rz = 0, s = 1, sx, sy, sz, castShadow = true,
-  } = {}) {
+  cloneAsset(id, opts = {}) {
+    const {
+      x = 0, y = QUAY_Y, z = 0, ry = 0, rx = 0, rz = 0, s = 1, sx, sy, sz, castShadow = true,
+    } = opts;
     const template = this.assets.get(id);
-    if (!template) return null;
+    if (!template) {
+      if (!this._deferredClones.has(id)) this._deferredClones.set(id, []);
+      this._deferredClones.get(id).push(opts);
+      return null;
+    }
     const obj = template.clone(true);
     obj.position.set(x, y, z);
     obj.rotation.set(rx, ry, rz);
@@ -499,6 +513,35 @@ export class World {
     });
     this.scene.add(obj);
     return obj;
+  }
+
+  hydratePolyAsset(id) {
+    if (!this.assets.get(id)) return;
+    if (this._deferredInsts.has(id)) {
+      const list = this._deferredInsts.get(id);
+      this._deferredInsts.delete(id);
+      for (const item of list) this.inst(id, item.placements, item.opts);
+    }
+    if (this._deferredClones.has(id)) {
+      const list = this._deferredClones.get(id);
+      this._deferredClones.delete(id);
+      for (const opts of list) this.cloneAsset(id, opts);
+    }
+    if (id === "nav-beacon-1211c9" && !this._buoysHydrated) {
+      this.buildBuoys();
+    }
+    if (!this._vehiclesHydrated && ["yellow-cab-8df4a0", "city-bus-49fd97", "delivery-truck-a9537e"].every((k) => this.assets.has(k))) {
+      this.buildVehicles();
+    }
+  }
+
+  hydrateTraffic() {
+    if (this._trafficHydrated) return;
+    const ready = TRAFFIC.every((t) => this.assets.boat(t.key));
+    if (!ready) return;
+    this.buildTraffic();
+    this.setTrafficVisible(!this.raceActive);
+    for (const t of this.traffic) t.boat.setNight(this.night);
   }
 
   addCollider(minX, maxX, minZ, maxZ) {
@@ -1083,11 +1126,18 @@ export class World {
 
 
   buildBuoys() {
+    if (this._buoysHydrated) return;
     const points = [
       [990, 90, 0], [990, -90, 1], [760, 120, 0], [760, -120, 1],
       [430, 142, 0], [430, -142, 1], [-430, 142, 0], [-430, -142, 1],
       [-760, 120, 0], [-760, -120, 1], [-990, 90, 0], [-990, -90, 1],
     ];
+    if (!this._buoyCollidersAdded) {
+      this._buoyCollidersAdded = true;
+      for (const [x, z] of points) this.addCollider(x - 2.6, x + 2.6, z - 2.6, z + 2.6);
+    }
+    if (!this.assets.get("nav-beacon-1211c9")) return;
+    this._buoysHydrated = true;
     for (const [x, z, red] of points) {
       const obj = this.cloneAsset("nav-beacon-1211c9", { x, y: 0, z, ry: Math.random() * 6, s: 1.15, castShadow: false });
       if (!obj) continue;
@@ -1098,7 +1148,6 @@ export class World {
       obj.position.set(0, 0, 0);
       this.addGlow(0, 3.4, 0, red ? 0xff5a4a : 0x53ffa6, 5, 0.5, parent);
       this.buoys.push({ group: parent, phase: Math.random() * 6, base: 0 });
-      this.addCollider(x - 2.6, x + 2.6, z - 2.6, z + 2.6);
     }
   }
 
@@ -1277,6 +1326,8 @@ export class World {
   }
 
   buildTraffic() {
+    if (this._trafficHydrated || !TRAFFIC.every((t) => this.assets.boat(t.key))) return;
+    this._trafficHydrated = true;
     for (const spec of TRAFFIC) {
       if (!this.assets.boat(spec.key)) {
         console.warn(`Traffic model missing, skipping: ${spec.key}`);
@@ -1328,6 +1379,8 @@ export class World {
   }
 
   buildVehicles() {
+    if (this._vehiclesHydrated || !["yellow-cab-8df4a0", "city-bus-49fd97", "delivery-truck-a9537e"].every((k) => this.assets.has(k))) return;
+    this._vehiclesHydrated = true;
     const add = (id, x, z, dir, speed, length) => {
       const obj = this.cloneAsset(id, { x, y: QUAY_Y + 0.24, z, ry: dir > 0 ? Math.PI / 2 : -Math.PI / 2, s: 1.05, castShadow: true });
       if (!obj) return;

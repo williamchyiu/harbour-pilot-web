@@ -23,27 +23,28 @@
     <div class="grade" aria-hidden="true"></div>
 
     <div id="boot" class="boot">
-      <div class="boot__art" aria-hidden="true">
-        <svg class="boot__harbour" viewBox="0 0 640 120" preserveAspectRatio="xMidYMax meet">
-          <path fill="currentColor" d="M0 118V96H20V74H38V96H52V60H70V48H98V96H112V34H124V22H132V34H148V96H170V68H210V96H228V42H246V18H258V42H278V96H300V54H348V96H368V28H390V12H402V28H424V96H446V50H490V96H508V36H522V20H534V36H560V96H580V64H620V96H640V118Z"/>
-        </svg>
-        <i class="boot__waterline"></i>
-        <svg class="boot__ship" viewBox="0 0 180 70">
-          <path fill="currentColor" d="M4 40h148l22 14H22z"/>
-          <path fill="currentColor" d="M48 40V28h74v12z"/>
-          <path fill="currentColor" d="M60 28V18h46v10z"/>
-          <path fill="currentColor" d="M112 28V12h12v16z"/>
-        </svg>
+      <div class="boot__bg" aria-hidden="true"></div>
+      <div class="boot__card">
+        <p class="boot__kicker">22°17′N · 114°10′E · 維多利亞港</p>
+        <h1 class="boot__title">港灣領航</h1>
+        <p id="bootTip" class="boot__tip">正在準備你的專屬船隻與維港海面…</p>
+        <div class="boot__route">
+          <div class="boot__progress">
+            <div class="boot__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="載入進度">
+              <i id="bootBar"><span class="boot__shipdot" aria-hidden="true">▸</span></i>
+            </div>
+            <b id="bootPct">0%</b>
+          </div>
+          <p id="bootStatus" class="boot__status" role="status" aria-live="polite">正在載入船塢與海圖…</p>
+        </div>
+        <div class="boot__controls" aria-label="基本操作">
+          <div class="boot__ctrl"><span class="boot__keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><b>油門與轉向</b></div>
+          <div class="boot__ctrl"><span class="boot__keys"><kbd>F</kbd></span><b>放下／收起拖網</b></div>
+          <div class="boot__ctrl"><span class="boot__keys"><kbd>N</kbd></span><b>展開全港海圖</b></div>
+          <div class="boot__ctrl"><span class="boot__keys"><kbd>C</kbd><kbd>T</kbd></span><b>視角／日昏夜</b></div>
+        </div>
+        <p class="boot__legal">© 2026 港灣領航 · Harbour Pilot</p>
       </div>
-      <p class="boot__kicker">維多利亞港</p>
-      <h1 class="boot__title">港灣領航</h1>
-      <p id="bootTip" class="boot__tip">在船塢選一艘船，再選擇航程。</p>
-      <div class="boot__progress">
-        <div class="boot__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="載入進度"><i id="bootBar"></i></div>
-        <b id="bootPct">0%</b>
-      </div>
-      <p id="bootStatus" class="boot__status" role="status" aria-live="polite">正在載入船塢與海圖…</p>
-      <p class="boot__legal">© 2026 港灣領航</p>
     </div>
 
     <section id="menu" class="screen menu is-hidden" aria-labelledby="menuTitle">
@@ -56,6 +57,7 @@
           </div>
         </div>
         <div class="topbar__actions">
+          <span id="bgLoadPill" class="bgload is-hidden" aria-live="polite">背景載入細節…</span>
           <div class="timeseg" role="radiogroup" aria-label="選擇時段">
             <button type="button" role="radio" data-time="day"><i class="timeseg__icon timeseg__icon--day" aria-hidden="true"></i>日間</button>
             <button type="button" role="radio" data-time="sunset"><i class="timeseg__icon timeseg__icon--sunset" aria-hidden="true"></i>黃昏</button>
@@ -72,42 +74,35 @@
         <div class="hero">
           <p class="eyebrow"><span class="eyebrow__line"></span>22°17′N · 114°10′E <em>VICTORIA HARBOUR</em></p>
           <h1 id="menuTitle" class="title"><span>港灣</span><em>領航</em></h1>
-          <p class="title__roman">維多利亞港</p>
-          <p class="hero__lede">一條維港航道。<br>從貨櫃碼頭到天星小輪，選一艘船，然後出航。</p>
-          <dl class="conditions">
-            <div><dt>海面</dt><dd>微浪 0.4 m</dd></div>
-            <div><dt>能見度</dt><dd>12 km</dd></div>
-            <div><dt>風</dt><dd>東南 8 kn</dd></div>
-            <div><dt>潮汐</dt><dd>+1.2 m</dd></div>
-          </dl>
-          <p class="hero__hint">按 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 直接出航 · 拖動下方船塢選船 · 教學航程會先確認選船</p>
+          <p class="hero__lede">在維多利亞港選一艘船，立即出航。</p>
+          <p class="orbit-pill" aria-hidden="true"><span>⟲</span> 拖曳畫面可 360° 旋轉賞船</p>
         </div>
 
         <nav class="voyages" aria-label="選擇航程">
           <div class="voyages__head"><span>選擇航程</span><em>VOYAGES</em></div>
           <button class="voyage voyage--teach" type="button" data-mode="tutorial">
-            <span class="voyage__num">00</span>
-            <span class="voyage__copy"><b>教學航程</b><small>選船 · 航行 · 捕魚 · 魚市場 · 賣魚</small></span>
+            <span class="voyage__thumb voyage__thumb--teach" aria-hidden="true">00</span>
+            <span class="voyage__copy"><b>教學航程</b><small>一按即入 · 航行 · 捕魚 · 賣魚</small></span>
             <span class="voyage__meta"><span>五步</span><i>↗</i></span>
           </button>
           <button class="voyage" type="button" data-mode="harbor">
-            <span class="voyage__num">01</span>
-            <span class="voyage__copy"><b>VTS 領航</b><small>碼頭到碼頭 · 18 節 · 靠泊評級</small></span>
+            <span class="voyage__thumb" style="background-image:url('./docs/screenshots/harbor.jpg')" aria-hidden="true"></span>
+            <span class="voyage__copy"><b>VTS 領航</b><small>碼頭靠泊 · 18 節限速 · 評級</small></span>
             <span class="voyage__meta"><span>約 4 分鐘</span><i>↗</i></span>
           </button>
           <button class="voyage" type="button" data-mode="race">
-            <span class="voyage__num">02</span>
-            <span class="voyage__copy"><b>HARBOUR GP</b><small>3 圈 · 6 艘真船 · 問號箱道具</small></span>
-            <span class="voyage__meta"><span>約 4 分鐘</span><i>↗</i></span>
+            <span class="voyage__thumb" style="background-image:url('./docs/screenshots/race.jpg')" aria-hidden="true"></span>
+            <span class="voyage__copy"><b>HARBOUR GP</b><small>3 圈 · 6 艘真船 · 問號箱道具</small><em id="gpBadge" class="voyage__badge is-ok">✓ 已選船可參賽</em></span>
+            <span class="voyage__meta"><span>競速</span><i>↗</i></span>
           </button>
           <button class="voyage" type="button" data-mode="fishing">
-            <span class="voyage__num">03</span>
-            <span class="voyage__copy"><b>商業捕魚</b><small>拖網 · 三個魚市場 · 船塢升級</small></span>
-            <span class="voyage__meta"><span>自由航程</span><i>↗</i></span>
+            <span class="voyage__thumb" style="background-image:url('./docs/screenshots/fishing-net.jpg')" aria-hidden="true"></span>
+            <span class="voyage__copy"><b>商業捕魚</b><small>拖網 · 三個魚市場 · 船塢升級</small><em id="fishBadge" class="voyage__badge">自動配發拖網漁船</em></span>
+            <span class="voyage__meta"><span>自由</span><i>↗</i></span>
           </button>
           <button class="voyage voyage--free" type="button" data-mode="free">
-            <span class="voyage__num">04</span>
-            <span class="voyage__copy"><b>自由巡航</b><small>沒有任務 · 只有維港與你的船</small></span>
+            <span class="voyage__thumb" style="background-image:url('./docs/screenshots/night.jpg')" aria-hidden="true"></span>
+            <span class="voyage__copy"><b>自由巡航</b><small>沒有任務 · 東西循環維港</small></span>
             <span class="voyage__meta"><span>悠閒</span><i>↗</i></span>
           </button>
         </nav>
@@ -148,6 +143,7 @@
           </div>
           <div class="coinchip"><span aria-hidden="true">◈</span><b id="hudCoins">0</b></div>
           <button id="btnMap" class="hudbtn" type="button" title="開啟全港海圖 (N)">海圖</button>
+          <button id="btnHudHelp" class="hudbtn" type="button" title="操作說明 (?)">?</button>
           <button id="btnPause" class="hudbtn" type="button">暫停</button>
         </div>
       </div>
@@ -192,6 +188,11 @@
 
       <div class="speed-strip" id="speedStrip" aria-hidden="true">
         <b id="hudSpeedMobile">0.0</b><span>KN</span><i><b id="hudThrottleMobile"></b></i>
+      </div>
+
+      <div id="navMarker" class="nav-marker is-hidden" aria-hidden="true">
+        <span class="nav-marker__arrow" id="navMarkerArrow">▲</span>
+        <span class="nav-marker__label"><b id="navMarkerName">PIER B</b><small id="navMarkerDist">420 m</small></span>
       </div>
 
       <div class="hud__centre-screen">

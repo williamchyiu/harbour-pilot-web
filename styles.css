@@ -2009,3 +2009,368 @@ kbd { font-size: 12px; }
   height: 9px;
   border-radius: 50%;
 }
+
+/* ===== 2026 UI/UX Overhaul: Boot, Menu Showcase, Streamlined HUD, 3D Marker & Day Contrast ===== */
+
+/* 1. Upgraded Boot / Loading Screen */
+.boot {
+  background: #030a12;
+  overflow: hidden;
+}
+
+.boot__bg {
+  position: absolute;
+  inset: -24px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(118, 226, 212, 0.14), rgba(3, 10, 18, 0.82) 72%),
+    url("./docs/screenshots/night.jpg") center / cover no-repeat;
+  filter: blur(12px) saturate(1.15) brightness(0.55);
+  transform: scale(1.04);
+  z-index: 0;
+}
+
+.boot__card {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 92vw);
+  padding: 28px 30px 22px;
+  border-radius: 18px;
+  background: rgba(4, 14, 22, 0.78);
+  border: 1px solid rgba(118, 226, 212, 0.24);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.boot__route {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.boot__progress {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.boot__bar {
+  position: relative;
+  height: 6px !important;
+  border-radius: 999px;
+  background: rgba(241, 232, 214, 0.14);
+  overflow: visible !important;
+}
+
+.boot__bar > i {
+  position: relative;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #53bfa9, #76e2d4, #ffd36a);
+  box-shadow: 0 0 14px rgba(118, 226, 212, 0.65);
+}
+
+.boot__shipdot {
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-54%);
+  font-size: 13px;
+  color: #ffd36a;
+  text-shadow: 0 0 10px rgba(255, 211, 106, 0.9);
+}
+
+.boot__controls {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.boot__ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(241, 232, 214, 0.05);
+  border: 1px solid rgba(241, 232, 214, 0.1);
+  font-size: 12px;
+  color: #d7e3e5;
+}
+
+.boot__ctrl b {
+  font-weight: 500;
+  color: #f1e8d6;
+}
+
+.boot__keys {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.boot__keys kbd {
+  padding: 2px 5px;
+  font-size: 10px;
+  border-radius: 4px;
+  background: rgba(118, 226, 212, 0.15);
+  border: 1px solid rgba(118, 226, 212, 0.35);
+  color: #76e2d4;
+}
+
+/* 2. Menu: 3D Hero Showcase + 360 Orbit + Visual Voyage Cards */
+body.is-orbiting,
+body.is-orbiting * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+.menu {
+  cursor: grab;
+}
+
+.menu .hero {
+  max-width: 340px;
+}
+
+.orbit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #76e2d4;
+  background: rgba(5, 18, 26, 0.65);
+  border: 1px solid rgba(118, 226, 212, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.bgload {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #76e2d4;
+  background: rgba(5, 18, 26, 0.78);
+  border: 1px solid rgba(118, 226, 212, 0.28);
+  white-space: nowrap;
+}
+
+.bgload.is-hidden {
+  display: none;
+}
+
+.voyages {
+  width: min(360px, 34vw);
+  min-width: 290px;
+}
+
+.voyage {
+  align-items: center !important;
+  gap: 11px !important;
+  padding: 9px 12px !important;
+}
+
+.voyage__thumb {
+  width: 54px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(241, 232, 214, 0.22);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+}
+
+.voyage__thumb--teach {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: #76e2d4;
+  background: linear-gradient(135deg, rgba(118, 226, 212, 0.22), rgba(5, 18, 26, 0.9));
+  border-color: rgba(118, 226, 212, 0.45);
+}
+
+.voyage__badge {
+  display: inline-block;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: #b7c8cc;
+  background: rgba(241, 232, 214, 0.08);
+  border: 1px solid rgba(241, 232, 214, 0.14);
+}
+
+.voyage__badge.is-ok {
+  color: #69d69a;
+  background: rgba(105, 214, 154, 0.14);
+  border-color: rgba(105, 214, 154, 0.32);
+}
+
+.voyage__badge.is-warn {
+  color: #ffd36a;
+  background: rgba(255, 211, 106, 0.14);
+  border-color: rgba(255, 211, 106, 0.36);
+}
+
+/* 3. Streamlined Minimal HUD + Hidden Default Key Strip */
+.hud__help {
+  display: none !important;
+}
+
+.hud__bottom {
+  padding-bottom: 14px !important;
+  align-items: flex-end !important;
+}
+
+.helm {
+  padding: 10px 14px !important;
+  gap: 12px !important;
+  border-radius: 14px !important;
+}
+
+.speedo {
+  width: 112px !important;
+  height: 112px !important;
+}
+
+.speedo__read b {
+  font-size: 28px !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.hud__centre {
+  gap: 6px !important;
+  max-width: 340px;
+}
+
+.compass {
+  padding: 5px 12px !important;
+  border-radius: 10px !important;
+}
+
+.mode-panel {
+  padding: 9px 12px !important;
+  border-radius: 12px !important;
+}
+
+.radar {
+  width: 136px !important;
+  height: 136px !important;
+}
+
+/* 4. 3D Screen-Space Objective Marker */
+.nav-marker {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 18;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(4, 14, 22, 0.84);
+  border: 1.5px solid var(--marker-color, #76e2d4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  margin-left: -48px;
+  margin-top: -18px;
+  will-change: transform;
+}
+
+.nav-marker.is-hidden {
+  display: none;
+}
+
+.nav-marker__arrow {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--marker-color, #76e2d4);
+}
+
+.nav-marker__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.nav-marker__label b {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f7f1e3;
+  letter-spacing: 0.03em;
+}
+
+.nav-marker__label small {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--marker-color, #76e2d4);
+}
+
+/* 5. High-Contrast Daytime Theme */
+#app[data-time="day"] .mission,
+#app[data-time="day"] .mode-panel,
+#app[data-time="day"] .helm,
+#app[data-time="day"] .compass,
+#app[data-time="day"] .coinchip,
+#app[data-time="day"] .hudbtn,
+#app[data-time="day"] .timeseg,
+#app[data-time="day"] .dock,
+#app[data-time="day"] .voyage,
+#app[data-time="day"] .nav-marker {
+  background: rgba(5, 16, 25, 0.88) !important;
+  border-color: rgba(241, 232, 214, 0.34) !important;
+  box-shadow: 0 10px 28px rgba(0, 10, 18, 0.48) !important;
+}
+
+#app[data-time="day"] .hero,
+#app[data-time="day"] .mission h2,
+#app[data-time="day"] .mission p,
+#app[data-time="day"] .mp-big b,
+#app[data-time="day"] #hudHeading {
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+#app[data-time="day"] .mp-big b {
+  font-size: 1.45em;
+  color: #ffffff;
+}
+
+@media (max-width: 780px) {
+  .boot__controls {
+    grid-template-columns: 1fr;
+  }
+  .voyages {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Dynamic verification polish: keep coinchip single-line and toasts clear of top HUD */
+.coinchip {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.toasts {
+  top: 86px !important;
+}

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { WORLD } from "./config.js";
+import { OSM_HARBOUR_BUILDINGS } from "./data/osm-harbour.js";
 
 // Hong Kong skyline: Hong Kong Island on the south shore (-Z), Kowloon on the north (+Z).
 // +X is WEST, so Central sits at positive x and Causeway Bay / Hung Hom at negative x.
@@ -82,10 +83,16 @@ function makeFacade(style, seed) {
   const glow = document.createElement("canvas");
   glow.width = W; glow.height = H;
   const g = glow.getContext("2d");
+  const rough = document.createElement("canvas");
+  rough.width = W; rough.height = H;
+  const r = rough.getContext("2d");
   b.fillStyle = style.facade;
   b.fillRect(0, 0, W, H);
   g.fillStyle = "#000";
   g.fillRect(0, 0, W, H);
+  // Concrete/stone walls stay matte; glass panes get low roughness for crisp harbour reflections.
+  r.fillStyle = style.kind === "curtain" ? "#9a9a9a" : "#e2e2e2";
+  r.fillRect(0, 0, W, H);
   const cw = W / cols;
   const ch = H / rows;
   const pick = (list) => list[Math.floor(rand() * list.length)];
@@ -109,6 +116,10 @@ function makeFacade(style, seed) {
         b.beginPath();
         b.arc(x, y, w * 0.42, 0, Math.PI * 2);
         b.fill();
+        r.fillStyle = "#2c2c2c";
+        r.beginPath();
+        r.arc(x, y, w * 0.42, 0, Math.PI * 2);
+        r.fill();
       } else {
         const grad = b.createLinearGradient(x, y, x, y + h);
         grad.addColorStop(0, style.glassTop);
@@ -116,6 +127,8 @@ function makeFacade(style, seed) {
         grad.addColorStop(1, style.glassBottom);
         b.fillStyle = grad;
         b.fillRect(x, y, w, h);
+        r.fillStyle = style.kind === "curtain" ? "#262626" : "#3a3a3a";
+        r.fillRect(x, y, w, h);
         const sheen = b.createLinearGradient(x, y, x + w, y + h);
         sheen.addColorStop(0, "rgba(255,255,255,0.10)");
         sheen.addColorStop(0.5, "rgba(255,255,255,0)");
@@ -157,13 +170,23 @@ function makeFacade(style, seed) {
     if (style.kind !== "porthole") {
       b.fillStyle = style.slab;
       b.fillRect(0, row * ch + ch * 0.9, W, Math.max(2, ch * 0.08));
+      r.fillStyle = "#d8d8d8";
+      r.fillRect(0, row * ch + ch * 0.9, W, Math.max(2, ch * 0.08));
     }
   }
   if (style.kind === "curtain") {
     b.fillStyle = style.mullion;
-    for (let col = 0; col <= cols; col += 1) b.fillRect(col * cw - 2, 0, 4, H);
+    r.fillStyle = "#707070";
+    for (let col = 0; col <= cols; col += 1) {
+      b.fillRect(col * cw - 2, 0, 4, H);
+      r.fillRect(col * cw - 2, 0, 4, H);
+    }
   }
-  return { map: canvasTexture(base), emissiveMap: canvasTexture(glow) };
+  return {
+    map: canvasTexture(base, true),
+    emissiveMap: canvasTexture(glow, true),
+    roughnessMap: canvasTexture(rough, false),
+  };
 }
 
 // Accumulates quads/triangles straight into typed arrays: thousands of walls, one draw call.
@@ -324,12 +347,13 @@ export class City {
       this.materials[key] = new THREE.MeshStandardMaterial({
         map: tex.map,
         emissiveMap: tex.emissiveMap,
+        roughnessMap: tex.roughnessMap,
         emissive: 0xffffff,
         emissiveIntensity: 0,
         metalness: style.metalness,
-        roughness: style.roughness,
+        roughness: 1.0,
         vertexColors: true,
-        envMapIntensity: 0.85,
+        envMapIntensity: style.kind === "curtain" ? 1.15 : 0.72,
       });
       this.materials[key].name = `facade-${key}`;
     }
@@ -963,11 +987,11 @@ export class City {
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.shadowColor = color; ctx.shadowBlur = 30;
     ctx.fillStyle = color;
-    ctx.font = "bold 120px 'Microsoft JhengHei', 'Bahnschrift', sans-serif";
+    ctx.font = "bold 120px 'Noto Sans CJK TC', 'Microsoft JhengHei', 'WenQuanYi Zen Hei', 'Bahnschrift', sans-serif";
     ctx.fillText(text, 512, 112);
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#f4ecdc";
-    ctx.font = "bold 44px 'Bahnschrift', 'Microsoft JhengHei', sans-serif";
+    ctx.font = "bold 44px 'Bahnschrift', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif";
     ctx.fillText(sub, 512, 204);
     const mat = new THREE.MeshStandardMaterial({
       color: 0x000000, emissive: 0xffffff, emissiveMap: canvasTexture(canvas), emissiveIntensity: 0.6, map: canvasTexture(canvas), roughness: 0.6,
@@ -1057,9 +1081,39 @@ export class City {
     this.reserved.push({ minX: 335, maxX: 965, minZ: 370, maxZ: 500 });
     this.reserved.push({ minX: -580, maxX: -450, minZ: -485, maxZ: -405 });
 
-    // Hong Kong Island waterfront strip (reclaimed flat land).
+    // Option D: place curated / OSM Victoria Harbour waterfront buildings first (all merged into the 6 shared batches).
+    const styleNames = ["glass", "dark", "bronze", "stone", "resi"];
+    const planNames = ["box", "chamfer", "cross"];
+    const osmRand = mulberry32(4207);
+    const osmLimit = low ? Math.floor(OSM_HARBOUR_BUILDINGS.length * 0.6) : OSM_HARBOUR_BUILDINGS.length;
+    for (let idx = 0; idx < osmLimit; idx += 1) {
+      const [x, z, w, d, h, styleIdx, planIdx, podiumFlag, setbackFlag] = OSM_HARBOUR_BUILDINGS[idx];
+      if (!this.isFree(x, z, w, d)) continue;
+      const groundFn = z < 0 ? islandGround : kowloonGround;
+      const g = groundFn(x, z);
+      const y0 = g > 0 ? g - 4 : 0;
+      const style = styleNames[styleIdx] || "glass";
+      const plan = planNames[planIdx] || "box";
+      this.reserve(x, z, w, d, 2.5);
+      this.tower({
+        x,
+        z,
+        w,
+        d,
+        y0,
+        h: h + (g > 0 ? 4 : 0),
+        style,
+        plan,
+        color: style === "resi" ? resiTint(osmRand) : officeTint(osmRand),
+        podium: podiumFlag === 1,
+        setback: setbackFlag === 1,
+        rand: osmRand,
+      });
+    }
+
+    // Hong Kong Island waterfront strip (lightweight gap fill behind curated/OSM waterfront).
     this.district({
-      xMin: -1150, xMax: 1150, zMin: -560, zMax: -392, cell: 38, fill: 0.86 * k, seed: 101,
+      xMin: -1150, xMax: 1150, zMin: -560, zMax: -392, cell: 42, fill: 0.42 * k, seed: 101,
       spec: (x, z, rand) => {
         const central = Math.exp(-(((x - 150) / 330) ** 2));
         const wanchai = Math.exp(-(((x + 360) / 260) ** 2));

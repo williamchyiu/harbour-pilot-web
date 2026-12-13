@@ -71,6 +71,7 @@ export class AssetLibrary {
     this.boats = new Map();
     this.errors = [];
     this.manifest = new Map();
+    this._inflight = new Map();
   }
 
   has(id) {
@@ -85,78 +86,113 @@ export class AssetLibrary {
     return this.boats.get(key) || null;
   }
 
-  async loadAll(onProgress = () => {}) {
-    const jobs = [];
-    for (const key of BOAT_KEYS) {
-      const file = VESSELS[key].file;
-      jobs.push({
-        type: "boat",
-        key,
-        label: assetDisplayName(key),
-        url: `./assets/models/boats/${file}.glb`,
-      });
-    }
-    for (const id of POLY_IDS) {
-      jobs.push({ type: "poly", key: id, label: assetDisplayName(id), url: `./assets/models/polyfork/${id}.glb` });
-    }
-
-    let done = 0;
-    const total = jobs.length;
-    const tick = (job) => {
-      done += 1;
-      const group = job.type === "boat" ? "碼頭船塢" : "維港岸線";
-      onProgress(done / total, `${group} · ${job.label}`);
-    };
-
-    const loadWithRetry = async (url) => {
-      let lastError;
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        try {
-          const target = attempt === 0 ? url : `${url}${url.includes("?") ? "&" : "?"}retry=${attempt}`;
-          return await this.loader.loadAsync(target);
-        } catch (error) {
-          lastError = error;
-          await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
-        }
-      }
-      throw lastError;
-    };
-
-    const worker = async (job) => {
+  async _loadWithRetry(url) {
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        const gltf = await loadWithRetry(job.url);
-        if (job.type === "boat") {
-          gltf.scene.name = `boat:${job.key}`;
-          prepareScene(gltf.scene, { shadows: true, isBoat: true });
-          this.boats.set(job.key, gltf.scene);
-        } else {
-          gltf.scene.name = `poly:${job.key}`;
-          prepareScene(gltf.scene, { shadows: true, isBoat: false });
-          this.poly.set(job.key, gltf.scene);
-          this.manifest.set(job.key, job);
-        }
+        const target = attempt === 0 ? url : `${url}${url.includes("?") ? "&" : "?"}retry=${attempt}`;
+        return await this.loader.loadAsync(target);
       } catch (error) {
-        this.errors.push({ ...job, error: String(error?.message || error) });
-        console.warn("Asset failed", job.url, error);
-      } finally {
-        tick(job);
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
       }
-    };
+    }
+    throw lastError;
+  }
 
-    // Six at a time keeps the local server and the GPU calm.
+  async loadBoat(key) {
+    if (this.boats.has(key)) return this.boats.get(key);
+    const spec = VESSELS[key];
+    if (!spec) return null;
+    const inflightKey = `boat:${key}`;
+    if (this._inflight.has(inflightKey)) return this._inflight.get(inflightKey);
+    const url = `./assets/models/boats/${spec.file}.glb`;
+    const p = this._loadWithRetry(url).then((gltf) => {
+      gltf.scene.name = inflightKey;
+      prepareScene(gltf.scene, { shadows: true, isBoat: true });
+      this.boats.set(key, gltf.scene);
+      return gltf.scene;
+    }).catch((error) => {
+      this.errors.push({ type: "boat", key, url, error: String(error?.message || error) });
+      console.warn("Asset failed", url, error);
+      return null;
+    }).finally(() => {
+      this._inflight.delete(inflightKey);
+    });
+    this._inflight.set(inflightKey, p);
+    return p;
+  }
+
+  async loadPoly(id) {
+    if (this.poly.has(id)) return this.poly.get(id);
+    const inflightKey = `poly:${id}`;
+    if (this._inflight.has(inflightKey)) return this._inflight.get(inflightKey);
+    const url = `./assets/models/polyfork/${id}.glb`;
+    const p = this._loadWithRetry(url).then((gltf) => {
+      gltf.scene.name = inflightKey;
+      prepareScene(gltf.scene, { shadows: true, isBoat: false });
+      this.poly.set(id, gltf.scene);
+      this.manifest.set(id, { type: "poly", key: id, label: assetDisplayName(id), url });
+      return gltf.scene;
+    }).catch((error) => {
+      this.errors.push({ type: "poly", key: id, url, error: String(error?.message || error) });
+      console.warn("Asset failed", url, error);
+      return null;
+    }).finally(() => {
+      this._inflight.delete(inflightKey);
+    });
+    this._inflight.set(inflightKey, p);
+    return p;
+  }
+
+  // Phase 1: fast boot — load only the initial hero vessel so the 3D menu appears in 1-2s.
+  async loadEssential(heroKey = "sunreef", onProgress = () => {}) {
+    const key = VESSELS[heroKey] ? heroKey : "sunreef";
+    onProgress(0.2, `碼頭船塢 · ${assetDisplayName(key)}`);
+    const scene = await this.loadBoat(key);
+    onProgress(1, `碼頭船塢 · ${assetDisplayName(key)}`);
+    if (!scene && this.boats.size === 0) {
+      throw new Error("船模載入失敗；請確認以「開始遊戲.bat」、「開始遊戲.sh」或 python3 server.py 經本機伺服器開啟。");
+    }
+    return this;
+  }
+
+  // Phase 2: stream remaining boats and Polyfork shore props in the background without blocking play.
+  async loadBackground({ onBoatLoaded = () => {}, onPolyLoaded = () => {}, onProgress = () => {} } = {}) {
+    const boatJobs = BOAT_KEYS.filter((k) => !this.boats.has(k)).map((key) => ({ type: "boat", key }));
+    const polyJobs = POLY_IDS.filter((id) => !this.poly.has(id)).map((key) => ({ type: "poly", key }));
+    const jobs = [...boatJobs, ...polyJobs];
+    let done = 0;
+    const total = jobs.length || 1;
+
     let cursor = 0;
-    const runners = Array.from({ length: 6 }, async () => {
+    const runners = Array.from({ length: 3 }, async () => {
       while (cursor < jobs.length) {
         const job = jobs[cursor];
         cursor += 1;
-        await worker(job);
+        if (job.type === "boat") {
+          const s = await this.loadBoat(job.key);
+          if (s) onBoatLoaded(job.key);
+        } else {
+          const s = await this.loadPoly(job.key);
+          if (s) onPolyLoaded(job.key);
+        }
+        done += 1;
+        onProgress(done / total, job);
       }
     });
     await Promise.all(runners);
+    return this;
+  }
 
-    if (this.boats.size === 0) {
-      throw new Error("船模載入失敗；請確認以「開始遊戲.bat」、「開始遊戲.sh」或 python3 server.py 經本機伺服器開啟。");
-    }
+  async loadAll(onProgress = () => {}) {
+    await this.loadEssential("sunreef", (f, l) => onProgress(f * 0.1, l));
+    await this.loadBackground({
+      onProgress: (f, job) => {
+        const group = job.type === "boat" ? "碼頭船塢" : "維港岸線";
+        onProgress(0.1 + f * 0.9, `${group} · ${assetDisplayName(job.key)}`);
+      },
+    });
     return this;
   }
 }
